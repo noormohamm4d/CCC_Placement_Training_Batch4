@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Todo List</title>
+    <style>
+        /* page setup */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        /* main card */
+        .app-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #333;
+            text-align: center;
+        }
+
+        /* input area */
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .task-input {
+            flex-grow: 1;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        .add-btn {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .add-btn:hover {
+            background-color: #218838;
+        }
+
+        /* list styles */
+        .task-list {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .task-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background-color: #f9f9f9;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-bottom: 8px;
+        }
+
+        .delete-btn {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        .delete-btn:hover {
+            background-color: #c82333;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <h2>My Tasks</h2>
+        
+        <div class="input-group">
+            <input type="text" id="taskBox" class="task-input" placeholder="What needs to be done?">
+            <button class="add-btn" onclick="addNewTask()">Add</button>
+        </div>
+
+        <ul id="listContainer" class="task-list">
+            </ul>
+    </div>
+
+    <script>
+        // Array to hold our task strings
+        let tasksArray = [];
+
+        // Function to update the screen using forEach
+        function renderTasks() {
+            let listElement = document.getElementById("listContainer");
+            
+            // Clear the current list
+            listElement.innerHTML = "";
+
+            // Loop through the array and create HTML for each task
+            tasksArray.forEach(function(currentTask, index) {
+                let li = document.createElement("li");
+                li.className = "task-item";
+                
+                li.innerHTML = `
+                    <span>${currentTask}</span>
+                    <button class="delete-btn" onclick="deleteTask(${index})">X</button>
+                `;
+                
+                listElement.appendChild(li);
+            });
+        }
+
+        // Add a new task from the input box
+        function addNewTask() {
+            let inputBox = document.getElementById("taskBox");
+            let newTask = inputBox.value.trim();
+
+            if (newTask !== "") {
+                tasksArray.push(newTask); // add to array
+                inputBox.value = ""; // clear input
+                renderTasks(); // refresh screen
+            }
+        }
+
+        // Remove a task based on its index in the array
+        function deleteTask(indexToRemove) {
+            tasksArray.splice(indexToRemove, 1); // remove 1 item at the index
+            renderTasks(); // refresh screen
+        }
+    </script>
+
+</body>
+</html>
