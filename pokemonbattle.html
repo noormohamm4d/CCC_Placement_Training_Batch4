@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Random Pokemon Clash</title>
+</head>
+<body>
+
+    <center><button onclick="startBattle()">Find New Challengers</button></center>
+    
+    <center><h2 id="winner-announcement">Press the button to start!</h2></center>
+
+    <table width="100%">
+        <tr>
+            <td align="center" id="side-a"></td>
+            <td align="center"><h2>VS</h2></td>
+            <td align="center" id="side-b"></td>
+        </tr>
+    </table>
+
+    <script>
+        // 1. Function to get a random number from 1 to 151
+        const getPokedexNumber = () => Math.floor(Math.random() * 151) + 1;
+
+        // 2. Function to fetch the data
+        async function fetchChallenger(id) {
+            const response = await fetch('https://pokeapi.co/api/v2/pokemon/' + id);
+            return response.json();
+        }
+
+        // 3. Unique function to sum up stats using a standard loop
+        function calculateTotalPower(statsArray) {
+            let power = 0;
+            for (let i = 0; i < statsArray.length; i++) {
+                power += statsArray[i].base_stat;
+            }
+            return power;
+        }
+
+        // 4. Main sequence triggered by the button
+        async function startBattle() {
+            const arenaA = document.getElementById('side-a');
+            const arenaB = document.getElementById('side-b');
+            const scoreboard = document.getElementById('winner-announcement');
+
+            // Show loading state
+            arenaA.innerHTML = 'Searching...';
+            arenaB.innerHTML = 'Searching...';
+            scoreboard.innerHTML = 'Preparing the arena...';
+
+            // Fetch both challengers at the same time
+            const [fighter1, fighter2] = await Promise.all([
+                fetchChallenger(getPokedexNumber()),
+                fetchChallenger(getPokedexNumber())
+            ]);
+
+            // Calculate their power levels
+            const power1 = calculateTotalPower(fighter1.stats);
+            const power2 = calculateTotalPower(fighter2.stats);
+
+            // Print Fighter 1 to the screen
+            arenaA.innerHTML = '<h3>' + fighter1.name + '</h3>' +
+                               '<img src="' + fighter1.sprites.front_default + '">' +
+                               '<p>Total Power: ' + power1 + '</p>';
+
+            // Print Fighter 2 to the screen
+            arenaB.innerHTML = '<h3>' + fighter2.name + '</h3>' +
+                               '<img src="' + fighter2.sprites.front_default + '">' +
+                               '<p>Total Power: ' + power2 + '</p>';
+
+            // Compare power to declare a winner
+            if (power1 > power2) {
+                scoreboard.innerHTML = fighter1.name + ' is the winner!';
+            } else if (power2 > power1) {
+                scoreboard.innerHTML = fighter2.name + ' is the winner!';
+            } else {
+                scoreboard.innerHTML = 'It is an exact tie!';
+            }
+        }
+
+        // Start the very first battle when the page loads
+        startBattle();
+    </script>
+
+</body>
+</html>
